@@ -19,6 +19,7 @@ workflows:
           unzip -q sa2.zip -d gdi_input
       - name: Auto-patch GameImport.cpp for SA2 PAL
         script: |
+          git checkout $(git rev-list --max-parents=0 HEAD) -- port/game/GameImport.cpp
           python3 -c '
           p = "port/game/GameImport.cpp"
           t = open(p).read()
