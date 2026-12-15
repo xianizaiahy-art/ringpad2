@@ -123,7 +123,7 @@ PROLOGUE = lambda op: ((op & 0xFF0F) == 0x2F06 or op == 0x4F22 or (op & 0xFF00) 
                        or (op & 0xF0FF) == 0xF0FB or op in (0x4F12, 0x4F02, 0x4F52, 0x4F62))
 
 
-RESIDENT = (('1ST_READ.BIN', 0x8C010000), ('SONICAD/MOVIE.BIN', 0x8CEB0000))
+RESIDENT = (('1ST_READ.BIN', 0x8C010000),)
 MODULE_LIST = Path(__file__).resolve().parents[2] / 'config/code-modules.txt'
 SHARED_BASES = (0x0C900000, 0x8C900000, 0x0CB80000, 0x8CB80000)
 
