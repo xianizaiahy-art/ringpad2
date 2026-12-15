@@ -17,7 +17,7 @@ workflows:
           mkdir -p gdi_input
           python3 -m gdown "$FILE_ID" -O sa2.zip
           unzip -q sa2.zip -d gdi_input
-      - name: Write clean GameImport.cpp for SA2 PAL
+      - name: Patch GameImport.cpp, Name, Widescreen & Audio for SA2 PAL
         script: |
           python3 -c '
           code = """#include "GameImport.h"
@@ -125,6 +125,36 @@ workflows:
           }
           """
           open("port/game/GameImport.cpp", "w").write(code)
+
+          plist_path = "port/apple/ios/Info.plist.in"
+          plist = open(plist_path).read()
+          plist = plist.replace("RingPad", "Sonic Adventure 2")
+          open(plist_path, "w").write(plist)
+
+          app_path = "port/apple/ios/RingPadApp.mm"
+          app = open(app_path).read()
+          app = app.replace("Sonic Adventure PAL v1.003", "Sonic Adventure 2 PAL v1.008")
+          app = app.replace("Your Sonic Adventure disc folder", "Your Sonic Adventure 2 disc folder")
+          app = app.replace("menuTitle = @\"RingPad\"", "menuTitle = @\"Sonic Adventure 2\"")
+          app = app.replace("title.text = @\"RingPad\"", "title.text = @\"Sonic Adventure 2\"")
+          app = app.replace("initWithTitle:@\"RingPad\"", "initWithTitle:@\"Sonic Adventure 2\"")
+          app = app.replace(
+              "[SPPortMenu applyWidescreenPreference];",
+              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = config::Widescreen;\n\tconfig::AudioBufferSize = 5644;\n\tconfig::DSP = false;"
+          )
+          app = app.replace(
+              "[session setCategory:AVAudioSessionCategoryPlayback error:nil];",
+              "[session setCategory:AVAudioSessionCategoryPlayback error:nil];\n\t[session setPreferredIOBufferDuration:0.023 error:nil];"
+          )
+          open(app_path, "w").write(app)
+
+          menu_path = "port/apple/ios/SPPortMenu.mm"
+          menu = open(menu_path).read()
+          menu = menu.replace(
+              "config::Widescreen = widescreen;",
+              "config::Widescreen = widescreen;\n\tconfig::WidescreenGameHacks = widescreen;"
+          )
+          open(menu_path, "w").write(menu)
           '
       - name: Build SA2 IPA
         script: |
