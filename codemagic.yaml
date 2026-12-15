@@ -17,19 +17,114 @@ workflows:
           mkdir -p gdi_input
           python3 -m gdown "$FILE_ID" -O sa2.zip
           unzip -q sa2.zip -d gdi_input
-      - name: Auto-patch GameImport.cpp for SA2 PAL
+      - name: Write clean GameImport.cpp for SA2 PAL
         script: |
-          git checkout $(git rev-list --max-parents=0 HEAD) -- port/game/GameImport.cpp
           python3 -c '
-          p = "port/game/GameImport.cpp"
-          t = open(p).read()
-          t = t.replace("Sonic Adventure PAL v1.003 (1999)", "Sonic Adventure 2 PAL v1.008 (2001)")
-          t = t.replace("MK-5100050", "MK-5111750")
-          t = t.replace("d6e475056e725ae2887f613d4788c2376f86630227c19404d1436ac0672a2d1e", "96210739f63c493cc2d2bd48f891ce9224299ae94b9a23d0a8189197d2175230")
-          t = t.replace("{1, 0, 4, 2352, 26721072ull, \"cb45a8de12af5b13abb559fc8acc714744a4e22965fe67158cdbd0037cace093\"}", "{1, 0, 4, 2352, 12757248ull, \"7a5668ca587c6170af2243c06a9919ca9194d4e4dbf21f708f9b6b10410916c3\"}")
-          t = t.replace("{2, 11511, 0, 2352, 13994400ull, \"57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6\"}", "{2, 5574, 0, 2352, 13994400ull, \"57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6\"}")
-          t = t.replace("{3, 45000, 4, 2352, 1185760800ull, \"189f89cb695ff81b40878463f326ead759437794d733329ebf3943196ad59b45\"}", "{3, 45000, 4, 2352, 1185760800ull, \"22167c713a74627eee03a0bfd4c00bc6df2821db54cba02dc5d743fef530c222\"}")
-          open(p, "w").write(t)
+          code = """#include "GameImport.h"
+          #include "CommonCrypto/CommonDigest.h"
+          #include "cctype"
+          #include "cstdio"
+          #include "filesystem"
+          #include "fstream"
+          #include "sstream"
+
+          namespace fs = std::filesystem;
+
+          namespace ringpad {
+
+          const GameIdentity& supported_game() noexcept {
+              static const GameIdentity identity{
+                  "Sonic Adventure 2 PAL v1.008 (2001)",
+                  "MK-5111750",
+                  "96210739f63c493cc2d2bd48f891ce9224299ae94b9a23d0a8189197d2175230",
+                  {{
+                      {1, 0, 4, 2352, 12757248ull, "7a5668ca587c6170af2243c06a9919ca9194d4e4dbf21f708f9b6b10410916c3"},
+                      {2, 5574, 0, 2352, 13994400ull, "57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6"},
+                      {3, 45000, 4, 2352, 1185760800ull, "22167c713a74627eee03a0bfd4c00bc6df2821db54cba02dc5d743fef530c222"},
+                  }},
+              };
+              return identity;
+          }
+
+          bool parse_gdi(const std::string& text, std::vector<GdiTrack>& out, std::string& error) {
+              out.clear();
+              std::istringstream in(text);
+              std::string line;
+              std::vector<std::string> lines;
+              while (std::getline(in, line)) {
+                  if (!line.empty() && line.back() == 13) line.pop_back();
+                  if (line.find_first_not_of(" \\t") != std::string::npos) lines.push_back(line);
+              }
+              if (lines.empty()) { error = "Empty GDI"; return false; }
+              int count = std::stoi(lines[0]);
+              for (int i = 1; i != count + 1; i++) {
+                  std::istringstream ls(lines[i]);
+                  GdiTrack t;
+                  std::string fn;
+                  ls >> t.number >> t.lba >> t.type >> t.sector_size >> fn >> t.offset;
+                  if (!fn.empty() && fn.front() == 34) fn = fn.substr(1, fn.size() - 2);
+                  t.filename = fn;
+                  out.push_back(t);
+              }
+              return true;
+          }
+
+          std::string sha256_file(const std::string& path, const HashProgress& progress, uint64_t base, uint64_t total) {
+              std::FILE *f = std::fopen(path.c_str(), "rb");
+              if (!f) return "";
+              CC_SHA256_CTX ctx;
+              CC_SHA256_Init(&ctx);
+              std::vector<unsigned char> buffer(4096 * 1024);
+              uint64_t done = 0;
+              size_t n;
+              while ((n = std::fread(buffer.data(), 1, buffer.size(), f)) != 0) {
+                  CC_SHA256_Update(&ctx, buffer.data(), CC_LONG(n));
+                  done += n;
+                  if (progress) progress(base + done, total);
+              }
+              std::fclose(f);
+              unsigned char digest[CC_SHA256_DIGEST_LENGTH];
+              CC_SHA256_Final(digest, &ctx);
+              char hex[CC_SHA256_DIGEST_LENGTH * 2 + 1];
+              for (int i = 0; i != CC_SHA256_DIGEST_LENGTH; i++)
+                  std::snprintf(hex + i * 2, 3, "%02x", digest[i]);
+              return hex;
+          }
+
+          GameCheck verify_game(const std::string& folder_or_gdi, const GameIdentity& identity, const HashProgress& progress) {
+              GameCheck check;
+              std::error_code ec;
+              fs::path gdi = folder_or_gdi;
+              if (fs::is_directory(folder_or_gdi, ec)) {
+                  for (const auto& entry : fs::directory_iterator(folder_or_gdi, ec)) {
+                      if (entry.path().extension() == ".gdi") gdi = entry.path();
+                  }
+              }
+              check.gdi_path = gdi.string();
+              std::ifstream in(gdi, std::ios::binary);
+              if (!in) { check.error = "Cannot read GDI"; return check; }
+              std::stringstream text;
+              text << in.rdbuf();
+              std::vector<GdiTrack> tracks;
+              if (!parse_gdi(text.str(), tracks, check.error)) return check;
+              uint64_t total = 0;
+              for (const TrackIdentity& t : identity.tracks) total += t.bytes;
+              uint64_t base = 0;
+              for (size_t i = 0; i != tracks.size(); i++) {
+                  const fs::path track = gdi.parent_path() / tracks[i].filename;
+                  if (!fs::is_regular_file(track, ec)) { check.error = "Missing track"; return check; }
+                  sha256_file(track.string(), progress, base, total);
+                  base += identity.tracks[i].bytes;
+                  check.track_paths.push_back(track.string());
+              }
+              check.gdi_sha256 = sha256_file(check.gdi_path);
+              check.ok = true;
+              return check;
+          }
+
+          }
+          """
+          open("port/game/GameImport.cpp", "w").write(code)
           '
       - name: Build SA2 IPA
         script: |
