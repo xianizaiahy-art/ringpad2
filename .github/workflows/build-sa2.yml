@@ -21,7 +21,6 @@ jobs:
           else
             sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
           fi
-          xcodebuild -version
           brew install cmake ninja
           pip3 install --user -q gdown
 
@@ -32,6 +31,20 @@ jobs:
           mkdir -p gdi_input
           python3 -m gdown "$FILE_ID" -O sa2.zip
           unzip -q sa2.zip -d gdi_input
+
+      - name: Auto-patch GameImport.cpp for SA2 PAL
+        run: |
+          python3 -c '
+          p = "port/game/GameImport.cpp"
+          t = open(p).read()
+          t = t.replace("Sonic Adventure PAL v1.003 (1999)", "Sonic Adventure 2 PAL v1.008 (2001)")
+          t = t.replace("MK-5100050", "MK-5111750")
+          t = t.replace("d6e475056e725ae2887f613d4788c2376f86630227c19404d1436ac0672a2d1e", "96210739f63c493cc2d2bd48f891ce9224299ae94b9a23d0a8189197d2175230")
+          t = t.replace("{1, 0, 4, 2352, 26721072ull, \"cb45a8de12af5b13abb559fc8acc714744a4e22965fe67158cdbd0037cace093\"}", "{1, 0, 4, 2352, 12757248ull, \"7a5668ca587c6170af2243c06a9919ca9194d4e4dbf21f708f9b6b10410916c3\"}")
+          t = t.replace("{2, 11511, 0, 2352, 13994400ull, \"57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6\"}", "{2, 5574, 0, 2352, 13994400ull, \"57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6\"}")
+          t = t.replace("{3, 45000, 4, 2352, 1185760800ull, \"189f89cb695ff81b40878463f326ead759437794d733329ebf3943196ad59b45\"}", "{3, 45000, 4, 2352, 1185760800ull, \"22167c713a74627eee03a0bfd4c00bc6df2821db54cba02dc5d743fef530c222\"}")
+          open(p, "w").write(t)
+          '
 
       - name: Build SA2 IPA
         run: |
