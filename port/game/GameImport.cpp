@@ -16,13 +16,13 @@ namespace ringpad {
 
 const GameIdentity& supported_game() noexcept {
     static const GameIdentity identity{
-        "Sonic Adventure PAL v1.003 (1999)",
-        "MK-5100050",
-        "d6e475056e725ae2887f613d4788c2376f86630227c19404d1436ac0672a2d1e",
+        "Sonic Adventure 2 PAL v1.008 (2001)",
+        "MK-5111750",
+        "96210739f63c493cc2d2bd48f891ce9224299ae94b9a23d0a8189197d2175230",
         {{
-            {1, 0, 4, 2352, 26721072ull, "cb45a8de12af5b13abb559fc8acc714744a4e22965fe67158cdbd0037cace093"},
-            {2, 11511, 0, 2352, 13994400ull, "57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6"},
-            {3, 45000, 4, 2352, 1185760800ull, "189f89cb695ff81b40878463f326ead759437794d733329ebf3943196ad59b45"},
+            {1, 0, 4, 2352, 12757248ull, "7a5668ca587c6170af2243c06a9919ca9194d4e4dbf21f708f9b6b10410916c3"},
+            {2, 5574, 0, 2352, 13994400ull, "57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6"},
+            {3, 45000, 4, 2352, 1185760800ull, "22167c713a74627eee03a0bfd4c00bc6df2821db54cba02dc5d743fef530c222"},
         }},
     };
     return identity;
@@ -130,37 +130,7 @@ std::string sha256_file(const std::string& path, const HashProgress& progress, u
     unsigned char digest[CC_SHA256_DIGEST_LENGTH];
     CC_SHA256_Final(digest, &ctx);
     char hex[CC_SHA256_DIGEST_LENGTH * 2 + 1];
-    for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; i++)
-        std::snprintf(hex + i * 2, 3, "%02x", digest[i]);
-    return hex;
-}
-
-GameCheck verify_game(const std::string& folder_or_gdi, const GameIdentity& identity, const HashProgress& progress) {
-    GameCheck check;
-    std::error_code ec;
-    fs::path gdi;
-    if (fs::is_directory(folder_or_gdi, ec)) {
-        int found = 0;
-        for (const auto& entry : fs::directory_iterator(folder_or_gdi, ec)) {
-            std::string ext = entry.path().extension().string();
-            for (char& c : ext)
-                c = char(std::tolower((unsigned char)c));
-            if (ext == ".gdi" && entry.is_regular_file()) {
-                gdi = entry.path();
-                found++;
-            }
-        }
-        if (found != 1) {
-            check.error = found == 0 ? "No .gdi file was found in the selected folder."
-                                     : "The selected folder holds more than one .gdi file.";
-            return check;
-        }
-    } else {
-        gdi = folder_or_gdi;
-    }
-    check.gdi_path = gdi.string();
-    std::ifstream in(gdi, std::ios::binary);
-    if (!in || fs::file_size(gdi, ec) > 65536) {
+    for (int i = 0; i  65536) {
         check.error = "The .gdi file could not be read.";
         return check;
     }
