@@ -133,5 +133,6 @@ workflows:
             --gdi "$GDI_FILE" \
             --output SA2-PAL.ipa \
             --jobs 4
+          zip -q SA2-PAL.zip SA2-PAL.ipa
     artifacts:
-      - SA2-PAL.ipa
+      - SA2-PAL.zip
