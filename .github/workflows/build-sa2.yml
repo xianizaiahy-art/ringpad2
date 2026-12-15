@@ -4,19 +4,9 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    runs-on: macos-latest
+  get-hashes:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Setup Xcode and CMake
-        run: |
-          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-          brew install cmake ninja
-
       - name: Download SA2 GDI & get hashes
         env:
           SA2_ZIP_URL: ${{ secrets.SA2_ZIP_URL }}
@@ -28,17 +18,5 @@ jobs:
           find gdi_input -name "*.gdi" -exec cat {} +
           echo "=== SHA256 HASHES ==="
           find gdi_input -type f -exec shasum -a 256 {} +
-
-      - name: Build Personal IPA
-        run: |
-          GDI_FILE=$(find gdi_input -name "*.gdi" | head -n 1)
-          /usr/bin/python3 scripts/build-personal.py \
-            --gdi "$GDI_FILE" \
-            --output SA2-test.ipa \
-            --jobs 2
-
-      - name: Upload IPA
-        uses: actions/upload-artifact@v4
-        with:
-          name: SA2-test-ipa
-          path: SA2-test.ipa
+          echo "=== FILE SIZES ==="
+          find gdi_input -type f -exec wc -c {} +
