@@ -2,19 +2,19 @@
   "schema": "ringpad-game-identity-v2",
   "private_only": true,
   "supported": {
-    "release": "Sonic Adventure PAL v1.003 (1999)",
-    "product": "MK-5100050",
+    "release": "Sonic Adventure 2 PAL v1.008 (2001)",
+    "product": "MK-5111750",
     "format": "GDI with three referenced tracks",
-    "gdi_sha256": "d6e475056e725ae2887f613d4788c2376f86630227c19404d1436ac0672a2d1e",
+    "gdi_sha256": "96210739f63c493cc2d2bd48f891ce9224299ae94b9a23d0a8189197d2175230",
     "tracks": [
-      { "n": 1, "lba": 0,     "type": 4, "sector_size": 2352, "bytes": 26721072,   "sha256": "cb45a8de12af5b13abb559fc8acc714744a4e22965fe67158cdbd0037cace093" },
-      { "n": 2, "lba": 11511, "type": 0, "sector_size": 2352, "bytes": 13994400,   "sha256": "57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6" },
-      { "n": 3, "lba": 45000, "type": 4, "sector_size": 2352, "bytes": 1185760800, "sha256": "189f89cb695ff81b40878463f326ead759437794d733329ebf3943196ad59b45" }
+      { "n": 1, "lba": 0,    "type": 4, "sector_size": 2352, "bytes": 12757248,   "sha256": "7a5668ca587c6170af2243c06a9919ca9194d4e4dbf21f708f9b6b10410916c3" },
+      { "n": 2, "lba": 5574, "type": 0, "sector_size": 2352, "bytes": 13994400,   "sha256": "57eff24181c0581e969a40ec4972336da0891dcd093f814d7dd577c64e0142a6" },
+      { "n": 3, "lba": 45000,"type": 4, "sector_size": 2352, "bytes": 1185760800, "sha256": "22167c713a74627eee03a0bfd4c00bc6df2821db54cba02dc5d743fef530c222" }
     ]
   },
   "verified": {
-    "date": "2026-10-10",
-    "path": "ref/Sonic Adventure v1.003 (1999)(Sega)(PAL)(M5)[!]/Sonic Adventure v1.003 (1999)(Sega)(PAL)(M5)[!].gdi",
+    "date": "2026-12-15",
+    "path": "Sonic Adventure 2 v1.008 (2001)(Sega)(PAL)(M5)[!].gdi",
     "result": "all track and descriptor hashes match"
   }
 }
