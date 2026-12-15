@@ -92,7 +92,7 @@ def main():
     WORK.mkdir(parents=True, exist_ok=True)
     manifest.write_text('# ringpad-trace v1: pc nops cycles ops...\n')
     run(sys.executable, ROOT / 'scripts/recomp/discover_blocks.py', 'run', gdi,
-        '--out', static, '--no-modules')
+        '--out', static)
     run(sys.executable, ROOT / 'scripts/recomp/generate_blocks.py', manifest, '--manifest', manifest,
         '--out', recomp, '--static', static)
 
