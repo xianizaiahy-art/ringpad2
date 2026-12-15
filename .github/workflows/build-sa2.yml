@@ -9,10 +9,11 @@ jobs:
     steps:
       - name: Download SA2 GDI & get hashes
         env:
-          SA2_ZIP_URL: ${{ secrets.SA2_ZIP_URL }}
+          FILE_ID: ${{ secrets.SA2_ZIP_URL }}
         run: |
+          pip install -q gdown
           mkdir -p gdi_input
-          curl -L "$SA2_ZIP_URL" -o sa2.zip
+          gdown "$FILE_ID" -O sa2.zip
           unzip -q sa2.zip -d gdi_input
           echo "=== GDI CONTENT ==="
           find gdi_input -name "*.gdi" -exec cat {} +
