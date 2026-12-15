@@ -140,7 +140,7 @@ workflows:
           app = app.replace("initWithTitle:@\"RingPad\"", "initWithTitle:@\"Sonic Adventure 2\"")
           app = app.replace(
               "[SPPortMenu applyWidescreenPreference];",
-              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = config::Widescreen;\n\tconfig::AudioBufferSize = 5644;\n\tconfig::DSP = false;"
+              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = (bool)config::Widescreen;\n\tconfig::AudioBufferSize = 5644;"
           )
           app = app.replace(
               "[session setCategory:AVAudioSessionCategoryPlayback error:nil];",
@@ -152,12 +152,13 @@ workflows:
           menu = open(menu_path).read()
           menu = menu.replace(
               "config::Widescreen = widescreen;",
-              "config::Widescreen = widescreen;\n\tconfig::WidescreenGameHacks = widescreen;"
+              "config::Widescreen = widescreen;\n\tconfig::WidescreenGameHacks = (bool)widescreen;"
           )
           open(menu_path, "w").write(menu)
           '
       - name: Build SA2 IPA
         script: |
+          set -e
           GDI_FILE=$(find gdi_input -name "*.gdi" | head -n 1)
           /usr/bin/python3 scripts/build-personal.py \
             --gdi "$GDI_FILE" \
