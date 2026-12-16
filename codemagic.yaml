@@ -155,6 +155,9 @@ workflows:
               "config::Widescreen = widescreen;\n\tconfig::WidescreenGameHacks = (bool)widescreen;"
           )
           open(menu_path, "w").write(menu)
+          exec_path = "port/recomp/sp_aot_executor.cpp"
+          exec_code = open(exec_path).read().replace("kInterpreterCpuRatio = 8;", "kInterpreterCpuRatio = 4;")
+          open(exec_path, "w").write(exec_code)
           '
       - name: Build SA2 IPA
         script: |
