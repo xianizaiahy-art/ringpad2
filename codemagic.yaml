@@ -140,17 +140,12 @@ workflows:
           app = app.replace("initWithTitle:@\"RingPad\"", "initWithTitle:@\"Sonic Adventure 2\"")
           app = app.replace(
               "[SPPortMenu applyWidescreenPreference];",
-              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = (bool)config::Widescreen;\n\tconfig::AudioBufferSize = 8820;\n\tconfig::Broadcast = 1;\n\tSaveSettings();"
+              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = (bool)config::Widescreen;\n\tconfig::AudioBufferSize = 8820;\n\tconfig::Broadcast = 0;\n\tSaveSettings();"
           )
           app = app.replace(
               "[session setCategory:AVAudioSessionCategoryPlayback error:nil];",
-              "[session setCategory:AVAudioSessionCategoryPlayback error:nil];\n\t[session setPreferredIOBufferDuration:0.023 error:nil];\n\t[session setPreferredSampleRate:44100.0 error:nil];"
+              "[session setCategory:AVAudioSessionCategoryPlayback error:nil];\n\t[session setPreferredSampleRate:44100.0 error:nil];\n\t[session setPreferredIOBufferDuration:0.032 error:nil];"
           )
-
-          app = app.replace(
-          "CAFrameRateRangeMake(60, 60, 60)",
-          "CAFrameRateRangeMake(50, 50, 50)"
-          ) 
           open(app_path, "w").write(app)
 
           menu_path = "port/apple/ios/SPPortMenu.mm"
@@ -160,9 +155,6 @@ workflows:
               "config::Widescreen = widescreen;\n\tconfig::WidescreenGameHacks = (bool)widescreen;"
           )
           open(menu_path, "w").write(menu)
-          exec_path = "port/recomp/sp_aot_executor.cpp"
-          exec_code = open(exec_path).read().replace("kInterpreterCpuRatio = 8;", "kInterpreterCpuRatio = 10;")
-          open(exec_path, "w").write(exec_code)
           '
       - name: Build SA2 IPA
         script: |
