@@ -161,7 +161,7 @@ workflows:
           )
           open(menu_path, "w").write(menu)
           exec_path = "port/recomp/sp_aot_executor.cpp"
-          exec_code = open(exec_path).read().replace("kInterpreterCpuRatio = 8;", "kInterpreterCpuRatio = 16;")
+          exec_code = open(exec_path).read().replace("kInterpreterCpuRatio = 8;", "kInterpreterCpuRatio = 10;")
           open(exec_path, "w").write(exec_code)
           '
       - name: Build SA2 IPA
