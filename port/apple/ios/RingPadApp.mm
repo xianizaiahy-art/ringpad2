@@ -33,7 +33,6 @@
 #include "DreamcastInputMixer.h"
 #include "FlycastPadBridge.h"
 
-#include <algorithm>
 #include <cstdlib>
 #include <string>
 
@@ -302,14 +301,8 @@ double RingPad_GuestSeconds();   // sp_aot_executor.cpp
 	EventManager::listen(Event::Resume, hideFlycastGamepad);
 	self.scriptedInput = std::getenv("RINGPAD_INPUT_SCRIPT") != nullptr;
 
-		config::AudioBufferSize = std::max<int>(config::AudioBufferSize, 5644);
-	config::LimitFPS = true;
-	SaveSettings();
-
 	AVAudioSession *session = AVAudioSession.sharedInstance;
 	[session setCategory:AVAudioSessionCategoryPlayback error:nil];
-	[session setPreferredSampleRate:44100.0 error:nil];
-	[session setPreferredIOBufferDuration:0.023 error:nil];
 	[session setActive:YES error:nil];
 
 
