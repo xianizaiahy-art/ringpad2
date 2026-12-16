@@ -140,11 +140,11 @@ workflows:
           app = app.replace("initWithTitle:@\"RingPad\"", "initWithTitle:@\"Sonic Adventure 2\"")
           app = app.replace(
               "[SPPortMenu applyWidescreenPreference];",
-              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = (bool)config::Widescreen;\n\tconfig::AudioBufferSize = 5644;"
+              "[SPPortMenu applyWidescreenPreference];\n\tconfig::WidescreenGameHacks = (bool)config::Widescreen;\n\tconfig::AudioBufferSize = 8820;\n\tconfig::Broadcast = 0;\n\tSaveSettings();"
           )
           app = app.replace(
               "[session setCategory:AVAudioSessionCategoryPlayback error:nil];",
-              "[session setCategory:AVAudioSessionCategoryPlayback error:nil];\n\t[session setPreferredIOBufferDuration:0.023 error:nil];"
+              "[session setCategory:AVAudioSessionCategoryPlayback error:nil];\n\t[session setPreferredIOBufferDuration:0.023 error:nil];\n\t[session setPreferredSampleRate:44100.0 error:nil];"
           )
           open(app_path, "w").write(app)
 
